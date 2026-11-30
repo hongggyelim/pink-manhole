@@ -22,7 +22,7 @@ function encode(bmp: ImageBitmap, maxSide: number, quality: number) {
  * This is a convenience only — the server re-validates and re-encodes every file.
  */
 export async function processPhoto(file: File): Promise<ProcessedPhoto> {
-  if (file.size > PHOTO_INPUT_MAX_BYTES) throw new Error("사진 한 장의 크기는 10MB 이하여야 해요.");
+  if (file.size > PHOTO_INPUT_MAX_BYTES) throw new Error("사진 한 장의 크기는 50MB 이하여야 해요.");
   if (!ACCEPTED.includes(file.type)) throw new Error("JPG, PNG, WebP 사진만 올릴 수 있어요.");
   let bmp: ImageBitmap;
   try {

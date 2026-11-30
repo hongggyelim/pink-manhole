@@ -485,7 +485,7 @@ function ReportFormBody({ onReset }: { onReset: () => void }) {
           )}
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             사진은 관리자 검토 전까지 흐리게 공개돼요. 얼굴·차량 번호판이 나오지
-            않게 찍어주세요. (JPG·PNG·WebP, 장당 10MB 이하)
+            않게 찍어주세요. (JPG·PNG·WebP, 장당 50MB 이하)
           </p>
           {awayFromPhoto && (
             <button

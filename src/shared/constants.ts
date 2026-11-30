@@ -1,6 +1,6 @@
 export const MAX_PHOTOS = 3;
 /** Max size of a picked file (before client-side compression). */
-export const PHOTO_INPUT_MAX_BYTES = 10 * 1024 * 1024;
+export const PHOTO_INPUT_MAX_BYTES = 50 * 1024 * 1024;
 /** Target size of the compressed upload. */
 export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 /** Public bucket: only approved photos of visible reports. */
