@@ -12,8 +12,10 @@ import { desiredBuckets } from "./photo-files";
  * The admin files the report by hand; nothing here changes report status.
  */
 
-const SERVICE_INTRO =
-  "find pink manhole 사이트는 시민들이 발견한 분홍색 콘크리트 맨홀의 위치와 사진을 모아 위험성을 알리는 시민 제보 서비스입니다.";
+const SERVICE_INTRO = [
+  "시민들이 발견한 분홍색 콘크리트 맨홀의 위치와 사진을 제보하여 데이터를 모으기 위해 분홍 맨홀(find pink manhole) 사이트를 만들었습니다.",
+  "위험한 맨홀 교체에 도움이 되었으면 좋겠습니다.",
+];
 
 const kstLong = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
@@ -51,7 +53,7 @@ export function safetyReportText(r: AdminReport) {
 
   const lines = [
     "■ 제목",
-    `보도 위 분홍색 콘크리트 맨홀 덮개 점검 요청 (${place})`,
+    `분홍색 콘크리트 맨홀 덮개 점검 요청 (${place})`,
     "",
     "■ 발생 위치",
     ...(road ? [`도로명 주소: ${road}`] : []),
@@ -60,17 +62,18 @@ export function safetyReportText(r: AdminReport) {
     `좌표: ${r.lat.toFixed(6)}, ${r.lng.toFixed(6)}`,
     "",
     "■ 신고 내용",
-    "위 위치의 보도에 분홍색 콘크리트(조화) 맨홀 덮개가 설치되어 있습니다.",
-    "이런 맨홀은 겉으로는 멀쩡해 보여도 내부가 비어 있거나 손상되어 있을 수 있어,",
-    "보행자가 밟는 순간 덮개가 무너져 추락하는 사고로 이어질 위험이 있습니다.",
+    "위 위치에 분홍색 콘크리트 재질의 맨홀 덮개가 설치되어 있습니다.",
+    "콘크리트 덮개는 일반 주철 덮개보다 하중에 약해, 균열이나 파손이 생기면 덮개가 깨져 추락 사고로 이어질 수 있습니다.",
     "현장 점검 후 필요하면 안전한 덮개로 교체해 주시기 바랍니다.",
+    "현장 사진을 첨부합니다. (시민 제보 사진)",
     ...(r.memo?.trim() ? ["", `시민 메모: ${r.memo.trim().replace(/\s*\n\s*/g, " ")}`] : []),
     "",
     "■ 참고",
-    SERVICE_INTRO,
-    `find pink manhole 제보 번호: ${r.report_no}`,
+    ...SERVICE_INTRO,
+    "",
     `제보 일시: ${kstLong(r.created_at)}`,
     ...(visible ? [`제보 페이지: ${siteUrl()}${routes.reportDetail(r.report_no)}`] : []),
+    "감사합니다.",
     "",
   ];
   return lines.join("\n");
