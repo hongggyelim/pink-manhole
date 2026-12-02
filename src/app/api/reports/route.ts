@@ -2,7 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { createReportSchema } from "@/shared/schemas";
 import { clientIp, hashIp, isRateLimited } from "@/server/services/abuse";
 import { PhotoError } from "@/server/services/photo-files";
-import { notifyNewReport } from "@/server/services/kakao-notify";
+import { notifyNewReport } from "@/server/services/slack-notify";
 import { createReport } from "@/server/services/reports";
 
 export async function POST(req: NextRequest) {
