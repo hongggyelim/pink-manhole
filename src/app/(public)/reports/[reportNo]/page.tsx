@@ -8,12 +8,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { CopyButton } from "@/features/reports/copy-button";
+import { PhotoSaveButton, ReportDownloadButton } from "@/features/reports/report-downloads";
 import { ReportDetailMap } from "@/features/reports/report-detail-map";
 import { StatusBadge } from "@/features/reports/report-list-item";
 import { countNearby, getReportByNo } from "@/server/services/reports";
 import { formatDate } from "@/shared/format";
 import { photoUrl, publicPhoto } from "@/shared/photo";
 import { reportNoSchema } from "@/shared/schemas";
+import { photoFileName } from "@/shared/download";
 
 export async function generateMetadata({ params }: PageProps<"/reports/[reportNo]">): Promise<Metadata> {
   const { reportNo } = await params;
@@ -62,6 +64,10 @@ async function Detail({ params }: { params: PageProps<"/reports/[reportNo]">["pa
   const report = await getReportByNo(reportNo);
   if (!report) notFound();
   const nearby = await countNearby(report.lat, report.lng);
+  // Approved photos are numbered among themselves, matching the zip's file names.
+  const approvedIndex = new Map(
+    report.report_photos.filter((p) => p.moderation_status === "approved").map((p, i) => [p.id, i]),
+  );
 
   return (
     <>
@@ -78,10 +84,16 @@ async function Detail({ params }: { params: PageProps<"/reports/[reportNo]">["pa
             />
           );
           return !photo.hidden ? (
-            <a key={p.id} href={photo.full} target="_blank" rel="noreferrer"
-              className="aspect-square overflow-hidden rounded-xl bg-muted">
-              {img}
-            </a>
+            <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+              <a href={photo.full} target="_blank" rel="noreferrer" className="block size-full">
+                {img}
+              </a>
+              <PhotoSaveButton
+                url={photo.full}
+                fileName={photoFileName(report.report_no, approvedIndex.get(p.id) ?? i)}
+                className="absolute right-1.5 bottom-1.5"
+              />
+            </div>
           ) : (
             <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl">
               {img}
@@ -119,6 +131,7 @@ async function Detail({ params }: { params: PageProps<"/reports/[reportNo]">["pa
             <CopyButton text={report.report_no} />
           </span>
         </div>
+        <ReportDownloadButton reportNo={report.report_no} />
       </section>
 
       <div className="mt-6 h-2 bg-muted" />
