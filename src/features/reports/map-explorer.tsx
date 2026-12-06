@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MapView, type MapController } from "@/features/map/map-view";
-import { createClient } from "@/lib/supabase/client";
+import { createPublicBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { PUBLIC_REPORT_COLUMNS, SIDO_LIST } from "@/shared/constants";
 import type { MapPoint, PublicReport } from "@/shared/types";
@@ -38,11 +38,11 @@ export function MapExplorer({ points }: { points: MapPoint[] }) {
     router.replace(withQuery(Route.Map, { sido: name }), { scroll: false });
   }
 
-  // Load the list when the sheet opens (public read via RLS).
+  // Load the list when the sheet opens (anon read via RLS; never the admin session).
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    let q = createClient()
+    let q = createPublicBrowserClient()
       .from("reports")
       .select(PUBLIC_REPORT_COLUMNS)
       .order("created_at", { ascending: false })
