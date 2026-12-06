@@ -24,6 +24,18 @@ export function SelectableReportList({ reports, label }: { reports: PublicReport
     setNotice(selection.toggle(no) ? null : `최대 ${MAX_DOWNLOAD_REPORTS}건까지 선택할 수 있어요.`);
   }
 
+  // "전체 선택" covers the reports listed now (the current region); others stay as they are.
+  const visible = reports.map((r) => r.report_no);
+  const allVisibleSelected = visible.length > 0 && visible.every((no) => nos.includes(no));
+  function toggleAll() {
+    if (allVisibleSelected) {
+      selection.removeAll(visible);
+      setNotice(null);
+    } else {
+      setNotice(selection.addAll(visible) ? null : `최대 ${MAX_DOWNLOAD_REPORTS}건까지만 선택했어요.`);
+    }
+  }
+
   function exit() {
     setNotice(null);
     selection.end();
@@ -47,7 +59,20 @@ export function SelectableReportList({ reports, label }: { reports: PublicReport
   return (
     <section className="px-4">
       <div className="flex min-h-9 items-center justify-between pb-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
+        {selecting ? (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={allVisibleSelected}
+            onClick={toggleAll}
+            className="flex items-center gap-2 py-1.5 text-sm font-medium"
+          >
+            <CheckCircle checked={allVisibleSelected} />
+            전체 선택 <span className="text-xs font-normal text-muted-foreground">({visible.length}건)</span>
+          </button>
+        ) : (
+          <p className="text-xs text-muted-foreground">{label}</p>
+        )}
         <button
           type="button"
           onClick={selecting ? exit : selection.start}
@@ -118,16 +143,22 @@ function SelectableRow({ report, checked, onToggle }: { report: PublicReport; ch
       onClick={onToggle}
       className="flex w-full items-center gap-3 py-3 text-left"
     >
-      <span
-        className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
-          checked ? "border-primary bg-primary text-white" : "border-neutral-300 bg-white",
-        )}
-        aria-hidden
-      >
-        {checked && <Check className="size-4" strokeWidth={3} />}
-      </span>
+      <CheckCircle checked={checked} />
       <ReportListItemContent report={report} />
     </button>
+  );
+}
+
+function CheckCircle({ checked }: { checked: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+        checked ? "border-primary bg-primary text-white" : "border-neutral-300 bg-white",
+      )}
+      aria-hidden
+    >
+      {checked && <Check className="size-4" strokeWidth={3} />}
+    </span>
   );
 }

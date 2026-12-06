@@ -45,6 +45,20 @@ export const selection = {
   /** Leaves selection mode and clears the selection. */
   end: () => set(EMPTY),
   clear: () => set({ ...current(), nos: [] }),
+  /** Adds every given report (up to the cap). Returns false when some didn't fit. */
+  addAll(list: string[]) {
+    const nos = [...current().nos];
+    for (const no of list) {
+      if (nos.includes(no)) continue;
+      if (nos.length >= MAX_DOWNLOAD_REPORTS) return set({ ...current(), nos }), false;
+      nos.push(no);
+    }
+    set({ ...current(), nos });
+    return true;
+  },
+  removeAll(list: string[]) {
+    set({ ...current(), nos: current().nos.filter((n) => !list.includes(n)) });
+  },
   /** Returns false when the cap is reached. */
   toggle(no: string) {
     const { nos } = current();
