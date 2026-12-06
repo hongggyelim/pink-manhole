@@ -2,7 +2,8 @@ import "server-only";
 import ExcelJS from "exceljs";
 import { PHOTO_MODERATION, REPORT_STATUSES } from "@/shared/constants";
 import { photoUrl } from "@/shared/photo";
-import type { AdminReport } from "@/shared/types";
+import { routes } from "@/shared/routes";
+import type { AdminReport, PublicReport } from "@/shared/types";
 import type { AdminListFilters } from "./admin";
 
 const kst = (iso: string) =>
@@ -11,6 +12,54 @@ const kst = (iso: string) =>
   }).format(new Date(iso));
 
 const VIEW_LABEL = { all: "전체", public: "공개", hidden: "비공개", deleted: "삭제" } as const;
+
+function styleHeader(ws: ExcelJS.Worksheet) {
+  const header = ws.getRow(1);
+  header.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8578A" } };
+  ws.autoFilter = { from: "A1", to: { row: 1, column: ws.columns.length } };
+}
+
+/**
+ * Public .xlsx (home selection download): only what the public pages already show.
+ * `reports` must come from a public (RLS-filtered) read, so hidden/deleted reports never appear,
+ * and only approved photos are listed.
+ */
+export async function buildPublicReportsWorkbook(reports: PublicReport[], opts: { siteUrl: string }) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "분홍 맨홀";
+  const ws = wb.addWorksheet("제보 목록", { views: [{ state: "frozen", ySplit: 1 }] });
+  ws.columns = [
+    { header: "조회번호", key: "no", width: 18 },
+    { header: "시도", key: "sido", width: 8 },
+    { header: "시군구", key: "sigungu", width: 12 },
+    { header: "도로명 주소", key: "road", width: 36 },
+    { header: "지번 주소", key: "addr", width: 36 },
+    { header: "메모", key: "memo", width: 30 },
+    { header: "위도", key: "lat", width: 12 },
+    { header: "경도", key: "lng", width: 12 },
+    { header: "등록일시", key: "created", width: 17 },
+    { header: "승인 사진 URL", key: "photoUrls", width: 50 },
+    { header: "공개 페이지", key: "publicUrl", width: 40 },
+  ];
+  for (const r of reports) {
+    ws.addRow({
+      no: r.report_no,
+      sido: r.sido ?? "",
+      sigungu: r.sigungu ?? "",
+      road: r.road_address ?? "",
+      addr: r.address ?? "",
+      memo: r.memo ?? "",
+      lat: r.lat,
+      lng: r.lng,
+      created: kst(r.created_at),
+      photoUrls: r.report_photos.filter((p) => p.moderation_status === "approved").map((p) => photoUrl(p.storage_path)).join("\n"),
+      publicUrl: `${opts.siteUrl}${routes.reportDetail(r.report_no)}`,
+    });
+  }
+  styleHeader(ws);
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
 
 /** Builds an .xlsx of the given reports, with a second sheet describing the applied filters. */
 export async function buildReportsWorkbook(
@@ -72,10 +121,7 @@ export async function buildReportsWorkbook(
       publicUrl: visible ? `${opts.siteUrl}/reports/${r.report_no}` : "",
     });
   }
-  const header = ws.getRow(1);
-  header.font = { bold: true, color: { argb: "FFFFFFFF" } };
-  header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8578A" } };
-  ws.autoFilter = { from: "A1", to: { row: 1, column: ws.columns.length } };
+  styleHeader(ws);
 
   const info = wb.addWorksheet("조건");
   info.columns = [{ header: "항목", key: "k", width: 14 }, { header: "값", key: "v", width: 40 }];

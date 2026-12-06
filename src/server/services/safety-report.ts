@@ -1,13 +1,15 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { zipSync, strToU8, type Zippable } from "fflate";
 import { siteUrl } from "@/shared/seo";
 import { routes } from "@/shared/routes";
+import { kstDateStamp, photoFileName, safeFileName, type DownloadEntry, type DownloadManifest } from "@/shared/download";
+import { PHOTO_BUCKET, UPLOAD_BUCKET } from "@/shared/constants";
+import { photoUrl } from "@/shared/photo";
 import type { AdminReport } from "@/shared/types";
 import { desiredBuckets } from "./photo-files";
 
 /**
- * 안전신문고 report kit, zipped: ready-to-paste text (one .txt per 동, reports in the same
+ * 안전신문고 report kit, zipped in the browser from a DownloadManifest: ready-to-paste text (one .txt per 동, reports in the same
  * 동 separated by a line) plus every photo of each report (승인, 비공개 and 검토 대기).
  * The admin files the report by hand; nothing here changes report status.
  */
@@ -19,9 +21,6 @@ const SERVICE_INTRO = [
 
 const kstLong = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "long", timeStyle: "short" }).format(new Date(iso));
-
-/** Characters that break file names on Windows/macOS. */
-const safeName = (s: string) => s.replace(/[\\/:*?"<>|\n\r\t]/g, " ").replace(/\s+/g, " ").trim();
 
 /** Address up to the 동/읍/면/가 token of the jibun address, e.g. "서울특별시 마포구 서교동". */
 export function areaUpToDong(r: Pick<AdminReport, "address" | "sido" | "sigungu">) {
@@ -36,14 +35,12 @@ export function areaUpToDong(r: Pick<AdminReport, "address" | "sido" | "sigungu"
  * for one report, "[안전신문고 신고] 서울특별시 마포구 서교동 3건" for several.
  */
 export function safetyReportName(area: string, reports: Pick<AdminReport, "report_no">[]) {
-  return safeName(
+  return safeFileName(
     reports.length === 1 ? `[안전신문고 신고] ${reports[0].report_no} ${area}` : `[안전신문고 신고] ${area} ${reports.length}건`,
   );
 }
 
 const SEPARATOR = "━".repeat(36);
-
-const photoFileName = (r: Pick<AdminReport, "report_no">, i: number) => `${r.report_no}_사진${i + 1}.jpg`;
 
 export function safetyReportText(r: AdminReport) {
   const road = r.road_address;
@@ -79,47 +76,52 @@ export function safetyReportText(r: AdminReport) {
   return lines.join("\n");
 }
 
-/** Every photo file (full size), read with the admin's session from whichever bucket holds each one. */
-async function downloadPhotos(db: SupabaseClient, r: AdminReport) {
-  const visible = !r.is_hidden && !r.deleted_at;
-  return Promise.all(
-    r.report_photos.map(async (p, i) => {
-      const bucket = desiredBuckets(p.moderation_status, visible).full;
-      const { data, error } = await db.storage.from(bucket).download(p.storage_path);
-      if (error) throw error;
-      return [photoFileName(r, i), new Uint8Array(await data.arrayBuffer())] as const;
-    }),
-  );
+/** Signed URLs live long enough for the browser to fetch every photo of a large selection. */
+const SIGNED_URL_SECONDS = 10 * 60;
+
+/** URL of every photo (full size): public URL if the file is in the public bucket, else a signed URL (admin session). */
+async function photoEntries(db: SupabaseClient, reports: AdminReport[]) {
+  const items = reports.flatMap((r) => {
+    const visible = !r.is_hidden && !r.deleted_at;
+    return r.report_photos.map((p, i) => ({
+      name: photoFileName(r.report_no, i),
+      path: p.storage_path,
+      reportId: r.id,
+      isPublic: desiredBuckets(p.moderation_status, visible).full === PHOTO_BUCKET,
+    }));
+  });
+  const privatePaths = items.filter((x) => !x.isPublic).map((x) => x.path);
+  const signed = new Map<string, string>();
+  if (privatePaths.length) {
+    const { data, error } = await db.storage.from(UPLOAD_BUCKET).createSignedUrls(privatePaths, SIGNED_URL_SECONDS);
+    if (error) throw error;
+    for (const d of data) if (d.signedUrl && d.path) signed.set(d.path, d.signedUrl);
+  }
+  return items.map((x) => ({ ...x, url: x.isPublic ? photoUrl(x.path) : signed.get(x.path) ?? "" }));
 }
 
 /**
  * Reports are grouped by 동: each group is one .txt (reports separated by a line) plus the
  * photos of its reports. One group → its files at the zip root; several → one folder per group.
- * Photos are already JPEG, so they are stored without compression.
  */
-export async function buildSafetyReportZip(db: SupabaseClient, reports: AdminReport[]) {
+export async function buildSafetyReportManifest(db: SupabaseClient, reports: AdminReport[]): Promise<DownloadManifest> {
   const groups = new Map<string, AdminReport[]>();
   for (const r of reports) {
     const area = areaUpToDong(r);
     groups.set(area, [...(groups.get(area) ?? []), r]);
   }
+  const photos = await photoEntries(db, reports);
 
-  const tree: Zippable = {};
+  const entries: DownloadEntry[] = [];
   for (const [area, group] of groups) {
     const name = safetyReportName(area, group);
-    const text = group.map(safetyReportText).join(`\n${SEPARATOR}\n\n`);
-    const files: Zippable = { [`${name}.txt`]: strToU8(text) };
-    for (const r of group) {
-      for (const [file, bytes] of await downloadPhotos(db, r)) files[file] = [bytes, { level: 0 }];
-    }
-    if (groups.size === 1) Object.assign(tree, files);
-    else tree[name] = files;
+    const dir = groups.size === 1 ? "" : `${name}/`;
+    entries.push({ path: `${dir}${name}.txt`, text: group.map(safetyReportText).join(`\n${SEPARATOR}\n\n`) });
+    const ids = new Set(group.map((r) => r.id));
+    for (const p of photos) if (ids.has(p.reportId) && p.url) entries.push({ path: `${dir}${p.name}`, url: p.url });
   }
 
-  const stamp = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(new Date())
-    .replaceAll("-", "");
   const [[area, group]] = groups;
-  const zipName = groups.size === 1 ? safetyReportName(area, group) : `[안전신문고 신고] ${reports.length}건 ${stamp}`;
-  return { zip: zipSync(tree), zipName: `${zipName}.zip` };
+  const zipName = groups.size === 1 ? safetyReportName(area, group) : `[안전신문고 신고] ${reports.length}건 ${kstDateStamp()}`;
+  return { zipName: `${zipName}.zip`, entries };
 }

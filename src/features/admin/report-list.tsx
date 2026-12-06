@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronDown, Download, FileArchive, MoreHorizontal } from "lucide-react";
+import { ChevronDown, Download, FileArchive, Loader2, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { ConfirmDialog } from "@/features/report-form/confirm-dialog";
 import { cn } from "@/lib/utils";
+import { downloadZip } from "@/lib/zip-download";
 import { runReportAction, type ReportAction } from "@/server/admin-actions";
 import { REPORT_STATUSES } from "@/shared/constants";
 import { formatDate } from "@/shared/format";
@@ -147,6 +148,21 @@ export function AdminReportList({ reports, thumbs, count, exportHref }: Props) {
   const [confirming, setConfirming] = useState<{ action: ReportAction; ids: string[]; bulk: boolean } | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [zipping, setZipping] = useState(false);
+
+  // Server returns text + photo URLs; the zip is built here (keeps responses under Vercel's 4.5MB limit).
+  async function downloadSafetyReport() {
+    setError(null);
+    setZipping(true);
+    try {
+      const { failed } = await downloadZip(withQuery(Route.AdminSafetyReport, { ids: [...selected].join(",") }));
+      if (failed) setError(`사진 ${failed}장을 받지 못했어요. 다시 시도해 주세요.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setZipping(false);
+    }
+  }
 
   const allChecked = reports.length > 0 && selected.size === reports.length;
   const someChecked = selected.size > 0 && !allChecked;
@@ -244,14 +260,15 @@ export function AdminReportList({ reports, thumbs, count, exportHref }: Props) {
             />
           )}
           {selected.size > 0 && (
-            <a
-              href={withQuery(Route.AdminSafetyReport, { ids: [...selected].join(",") })}
-              download
-              title="선택한 제보의 안전신문고 신고문(.txt)과 승인된 사진을 zip으로 받아요"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm font-medium hover:bg-muted"
+            <button
+              type="button"
+              onClick={downloadSafetyReport}
+              disabled={zipping}
+              title="선택한 제보의 안전신문고 신고문(.txt)과 사진을 zip으로 받아요"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-white px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"
             >
-              <FileArchive className="size-4" /> 안전신문고 파일
-            </a>
+              {zipping ? <Loader2 className="size-4 animate-spin" /> : <FileArchive className="size-4" />} 안전신문고 파일
+            </button>
           )}
           <a
             href={exportHref}

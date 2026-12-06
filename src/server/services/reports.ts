@@ -59,6 +59,18 @@ export async function getReportByNo(reportNo: string): Promise<PublicReport | nu
   return data as PublicReport | null;
 }
 
+/** Public (RLS-filtered) reports by report number, for the selection download. Hidden/deleted ones are simply absent. */
+export async function getPublicReportsByNos(reportNos: string[]) {
+  const { data, error } = await createPublicClient()
+    .from("reports")
+    .select(PUBLIC_REPORT_COLUMNS)
+    .in("report_no", reportNos)
+    .order("created_at", { ascending: false })
+    .order("sort_order", { referencedTable: "report_photos" });
+  if (error) throw error;
+  return data as PublicReport[];
+}
+
 export async function getRecentReports(opts: { sido?: string; limit?: number } = {}) {
   await connection();
   let q = createPublicClient()

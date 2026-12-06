@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
-import { ReportListItem } from "@/features/reports/report-list-item";
+import { SelectableReportList } from "@/features/reports/selectable-report-list";
 import { SubmittedToast } from "@/features/reports/submitted-toast";
 import { getRecentReports, getTotalCount } from "@/server/services/reports";
 import { SIDO_LIST } from "@/shared/constants";
@@ -102,12 +102,5 @@ async function ReportList({ searchParams }: { searchParams: SP }) {
       </div>
     );
   }
-  return (
-    <section className="px-4">
-      <p className="pb-1 text-xs text-muted-foreground">최근 제보 {reports.length}건</p>
-      <div className="divide-y">
-        {reports.map((r) => <ReportListItem key={r.id} report={r} />)}
-      </div>
-    </section>
-  );
+  return <SelectableReportList reports={reports} label={`최근 제보 ${reports.length}건`} />;
 }

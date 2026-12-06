@@ -37,6 +37,8 @@ export enum ApiRoute {
   Uploads = "/api/uploads",
   Reports = "/api/reports",
   Geocode = "/api/geocode",
+  /** Selection download manifest for the public list (`?nos=PM-…,PM-…`). */
+  ReportsExport = "/api/reports/export",
   /** Daily cleanup job (Vercel Cron, see vercel.json — the path there must stay a literal). */
   CronCleanup = "/api/cron/cleanup",
 }

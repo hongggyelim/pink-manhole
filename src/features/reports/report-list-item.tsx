@@ -8,10 +8,20 @@ import { publicPhoto } from "@/shared/photo";
 import type { PublicReport } from "@/shared/types";
 
 export function ReportListItem({ report }: { report: PublicReport }) {
+  return (
+    <Link href={routes.reportDetail(report.report_no)} className="flex items-center gap-3 py-3">
+      <ReportListItemContent report={report} />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+    </Link>
+  );
+}
+
+/** Thumbnail + address + status line; shared by the link row and the selection-mode row. */
+export function ReportListItemContent({ report }: { report: PublicReport }) {
   const first = report.report_photos[0];
   const photo = first ? publicPhoto(first) : null;
   return (
-    <Link href={routes.reportDetail(report.report_no)} className="flex items-center gap-3 py-3">
+    <>
       <div className={cn("relative size-16 shrink-0 overflow-hidden rounded-xl", !photo?.hidden && "bg-muted")}>
         {photo && <img src={photo.thumb} alt="" className="size-full object-cover" loading="lazy" />}
         {photo?.hidden && (
@@ -26,8 +36,7 @@ export function ReportListItem({ report }: { report: PublicReport }) {
           <span>· {formatDate(report.created_at)}</span>
         </p>
       </div>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-    </Link>
+    </>
   );
 }
 

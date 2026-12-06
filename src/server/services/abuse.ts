@@ -10,6 +10,8 @@ export const RATE_LIMITS = {
   upload: { max: 20, windowSeconds: 60 * 60 },
   /** Reverse-geocode previews (every map drag) — protects the Kakao REST quota. */
   geocode: { max: 120, windowSeconds: 10 * 60 },
+  /** Public selection downloads (xlsx + photo URL manifest). */
+  export: { max: 30, windowSeconds: 10 * 60 },
   /** Admin sign-in attempts. */
   login: { max: 10, windowSeconds: 15 * 60 },
 } as const;
