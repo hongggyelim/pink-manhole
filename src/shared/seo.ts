@@ -87,6 +87,9 @@ export function pageMetadata({
   };
 }
 
+/** Naver Search Advisor ownership token for pink-manhole.vercel.app. */
+const NAVER_SITE_VERIFICATION = "57063a857384f68c56408a8d96f934109ac136e2";
+
 /** Root defaults (layout). */
 export function rootMetadata(): Metadata {
   return {
@@ -96,12 +99,11 @@ export function rootMetadata(): Metadata {
     keywords: SITE_KEYWORDS,
     category: "public safety",
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
-    // Search Console / Naver Search Advisor ownership tags; set the env vars after registering the site.
+    // Search Console / Naver Search Advisor ownership tags. They are public by design (served in the HTML),
+    // so the Naver one is kept here; an env var still overrides it.
     verification: {
       google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
-      other: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION
-        ? { "naver-site-verification": process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION }
-        : undefined,
+      other: { "naver-site-verification": process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || NAVER_SITE_VERIFICATION },
     },
     ...pageMetadata({ path: Route.Landing }),
   };
