@@ -87,6 +87,8 @@ export function pageMetadata({
   };
 }
 
+/** Google Search Console ownership token for pink-manhole.vercel.app. */
+const GOOGLE_SITE_VERIFICATION = "kbuZVSkHeP_7taf8zmoRwmFRSvQHsq3Pyt4c7XrxCk8";
 /** Naver Search Advisor ownership token for pink-manhole.vercel.app. */
 const NAVER_SITE_VERIFICATION = "57063a857384f68c56408a8d96f934109ac136e2";
 
@@ -100,9 +102,9 @@ export function rootMetadata(): Metadata {
     category: "public safety",
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
     // Search Console / Naver Search Advisor ownership tags. They are public by design (served in the HTML),
-    // so the Naver one is kept here; an env var still overrides it.
+    // so they are kept here; the env vars still override them.
     verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || GOOGLE_SITE_VERIFICATION,
       other: { "naver-site-verification": process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || NAVER_SITE_VERIFICATION },
     },
     ...pageMetadata({ path: Route.Landing }),
