@@ -26,14 +26,15 @@ export async function generateMetadata({ params }: PageProps<"/reports/[reportNo
   // Share card: the approved photo when there is one; otherwise the default card
   // (never the placeholder tile).
   const approved = report.report_photos.find((p) => p.moderation_status === "approved");
+  // Every report shares the title "분홍 맨홀 — 제보 상세", so the address leads the description.
   const description = [
-    `${REPORT_STATUSES[report.status]} · ${formatDate(report.created_at)} 제보`,
+    `${address ?? "주소 정보 없음"} 분홍 맨홀(핑크 맨홀) 제보 · ${REPORT_STATUSES[report.status]} · ${formatDate(report.created_at)}`,
     report.memo,
     "분홍 맨홀을 발견하면 제보해주세요.",
   ].filter(Boolean).join(" — ");
 
   return pageMetadata({
-    title: address ?? "제보 상세",
+    title: "분홍 맨홀 — 제보 상세",
     description,
     path: routes.reportDetail(report.report_no),
     images: approved
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: PageProps<"/reports/[reportNo
 export default function ReportDetailPage({ params }: PageProps<"/reports/[reportNo]">) {
   return (
     <main className="pb-10">
-      <PageHeader title="상세 위치 정보" />
+      <PageHeader title="상세 위치 정보" titleAs="p" />
       <Suspense fallback={<div className="h-64 bg-[#eef1f4]" />}>
         <Detail params={params} />
       </Suspense>
@@ -109,10 +110,10 @@ async function Detail({ params }: { params: PageProps<"/reports/[reportNo]">["pa
       )}
 
       <section className="px-4 pt-4">
-        <p className="flex items-start gap-1.5 text-[17px] font-bold">
+        <h1 className="flex items-start gap-1.5 text-[17px] font-bold">
           <MapPin className="mt-0.5 size-5 shrink-0 fill-primary text-primary [&>circle]:fill-white [&>circle]:stroke-white" />
           {report.road_address ?? report.address ?? "주소 정보 없음"}
-        </p>
+        </h1>
         {report.road_address && report.address && (
           <p className="mt-1 pl-6.5 text-sm text-muted-foreground">{report.address}</p>
         )}

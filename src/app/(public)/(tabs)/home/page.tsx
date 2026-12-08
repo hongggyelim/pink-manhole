@@ -10,13 +10,14 @@ import { getRecentReports, getTotalCount } from "@/server/services/reports";
 import { SIDO_LIST } from "@/shared/constants";
 import { Route, withQuery } from "@/shared/routes";
 
-export const metadata = pageMetadata({ title: "홈", path: Route.Home, description: "지역별로 모인 분홍 맨홀 제보를 확인하고, 발견한 맨홀을 제보해주세요." });
+export const metadata = pageMetadata({ title: "분홍 맨홀 — 제보 목록", path: Route.Home, description: "지역별로 모인 분홍 맨홀 제보를 확인하고, 발견한 맨홀을 제보해주세요." });
 
 type SP = PageProps<"/home">["searchParams"];
 
 export default function HomePage({ searchParams }: PageProps<"/home">) {
   return (
     <main className="flex flex-col">
+      <h1 className="sr-only">분홍 맨홀 제보 목록</h1>
       <Suspense>
         <SubmittedToast />
       </Suspense>

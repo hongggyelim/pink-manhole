@@ -16,6 +16,7 @@ export const SITE_KEYWORDS = [
   "분홍 맨홀", "분홍맨홀", "핑크 맨홀", "핑크맨홀", "분홍색 맨홀", "핑크색 맨홀", "조화 맨홀", "콘크리트 맨홀",
   "맨홀 뚜껑", "맨홀 사고", "맨홀 추락", "맨홀 신고", "공공안전", "공공 안전", "보행 안전", "생활 안전",
   "시민 제보", "시민제보", "안전 제보", "안전신문고", "pink manhole", "find pink manhole",
+  "분홍 맨홀 제보", "핑크 맨홀 제보", "맨홀 제보", "맨홀 안전 신고",
 ];
 
 /**
@@ -105,6 +106,22 @@ export function rootMetadata(): Metadata {
     ...pageMetadata({ path: Route.Landing }),
   };
 }
+
+/** schema.org FAQPage, so search results can show the questions and answers. */
+export function faqJsonLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}
+
+/** Serialized for a <script type="application/ld+json"> (escapes "<" so text can't close the tag). */
+export const jsonLdHtml = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
 
 /** schema.org WebSite for the landing page, so search engines know the Korean names too. */
 export function websiteJsonLd() {

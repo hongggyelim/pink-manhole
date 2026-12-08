@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
-export const metadata = pageMetadata({ title: "제보 현황", path: Route.Stats, description: "전국 분홍 맨홀 제보 현황 — 지역별 제보 수와 주별 추이, 처리 상태를 한눈에 확인하세요." });
+export const metadata = pageMetadata({ title: "분홍 맨홀 — 제보 통계", path: Route.Stats, description: "전국 분홍 맨홀 제보 현황 — 지역별 제보 수와 주별 추이, 처리 상태를 한눈에 확인하세요." });
 
 export default function StatsPage() {
   return (

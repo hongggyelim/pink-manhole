@@ -4,7 +4,18 @@ import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, backHref, right }: { title: string; backHref?: string; right?: ReactNode }) {
+/** `titleAs="p"` when the page has its own, more specific <h1> (e.g. the report address). */
+export function PageHeader({
+  title,
+  backHref,
+  right,
+  titleAs: Title = "h1",
+}: {
+  title: string;
+  backHref?: string;
+  right?: ReactNode;
+  titleAs?: "h1" | "p";
+}) {
   const router = useRouter();
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-1 bg-white/95 px-2 backdrop-blur">
@@ -15,7 +26,7 @@ export function PageHeader({ title, backHref, right }: { title: string; backHref
       >
         <ChevronLeft className="size-6" />
       </button>
-      <h1 className="flex-1 text-lg font-bold">{title}</h1>
+      <Title className="flex-1 text-lg font-bold">{title}</Title>
       {right}
     </header>
   );
