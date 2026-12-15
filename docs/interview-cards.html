@@ -1,0 +1,137 @@
+<title>분홍 맨홀 면접 카드</title>
+<meta name="claude:search" content="분홍 맨홀 프로젝트로 기술 면접을 준비하는 예상 질문 카드 모음입니다. 카드를 눌러 답을 확인하고, 아는 질문과 다시 볼 질문을 표시하며 넘겨 봅니다. Next.js, Server Action, Supabase, Vercel, 보안과 이미지 처리 주제로 나뉜 플래시카드 형태입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071a2e;--card:#0f3157;--line:#1d4a78;--ink:#fff;--soft:#b9d3ea;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+header.band{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:0}
+h1{font:300 clamp(32px,6vw,52px)/1.05 "Hanken Grotesk","Noto Sans KR",sans-serif;margin:0;letter-spacing:-.5px}
+h1 b{font-weight:700}
+.lead{color:var(--soft);margin:.6rem 0 0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:1.2rem;color:var(--soft);font-size:14px}
+.stats strong{color:var(--ink);font:700 22px "Hanken Grotesk",sans-serif;margin-right:4px}
+.bar{height:6px;background:var(--deep);border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.4rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:14px}
+.chip[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--deep);font-weight:700}
+.card{margin-top:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);min-height:340px;display:flex;flex-direction:column;width:100%;text-align:left}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--sky)}
+.q{font:700 clamp(20px,3.4vw,26px)/1.4 "Noto Sans KR",sans-serif;margin:.8rem 0 0}
+.a{margin-top:1.2rem;padding-top:1.2rem;border-top:1px dashed var(--line);color:#e6f1fb}
+.a ul{margin:.4rem 0 0;padding-left:1.2em}.a li{margin:.25rem 0}
+.a code{background:var(--deep);padding:1px 6px;border-radius:6px;font-size:14px;color:var(--sky);overflow-wrap:anywhere}
+.a em{font-style:normal;color:var(--pink);font-weight:700}
+.hint{margin-top:auto;padding-top:1.2rem;color:var(--soft);font-size:14px}
+.ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--deep);font-size:15px}
+.btn.know{background:var(--sky);color:var(--deep);border-color:var(--sky);font-weight:700}
+.btn.again{background:var(--pink);border-color:var(--pink);font-weight:700}
+.list h2{font:700 22px/1.3 "Noto Sans KR",sans-serif;margin:0 0 .8rem}
+.list ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.list li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:baseline;min-height:44px}
+.list li span{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line);transform:translateY(-1px)}
+.list li span.k{background:var(--sky)}.list li span.r{background:var(--pink)}
+.list small{color:var(--sky);flex:none;font-size:12px}
+.legend{color:var(--soft);font-size:13px;margin:.6rem 0 0}
+@media(max-width:520px){.ctrl{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1><b>분홍 맨홀</b> 기술 면접 카드</h1>
+  <p class="lead">질문을 보고 먼저 소리 내어 답한 뒤, 카드를 눌러 답을 확인하세요.</p>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <button class="card" id="card" aria-live="polite"></button>
+  <div class="ctrl">
+    <button class="btn" id="prev">← 이전</button>
+    <button class="btn again" id="again">다시 볼래요</button>
+    <button class="btn know" id="know">알아요</button>
+    <button class="btn" id="next">다음 →</button>
+  </div>
+  <p class="legend">키보드: Space 답 보기 · ← → 이동 · 표시는 이 브라우저에만 저장돼요.</p>
+</div></main>
+
+<section class="band list"><div class="wrap">
+  <h2>전체 질문</h2>
+  <ol id="list"></ol>
+  <p class="legend"><button class="chip" id="reset" style="margin-top:12px">표시 모두 지우기</button></p>
+</div></section>
+
+<script>
+{
+const C=[
+["Next.js","Server Component와 Client Component를 어떤 기준으로 나눴나요?","<ul><li>데이터 조회와 정적인 UI는 <em>Server Component</em>: 코드가 JS 번들에 안 들어가고 DB를 직접 조회</li><li>상호작용이 필요한 곳만 <code>\"use client\"</code>: 지도, 제보 폼, 공유 버튼, 관리자 버튼</li><li>결과: 번들 크기 감소, secret key 같은 서버 코드가 브라우저로 가지 않음</li></ul>"],
+["Next.js","Server Component와 Server Action의 차이는?","<ul><li>Server Component: 요청이 오면 서버에서 <em>화면을 그리는</em> 컴포넌트(읽기, GET)</li><li>Server Action: 클라이언트가 <em>호출하는 서버 함수</em>(쓰기, POST)</li><li>함께 쓰기: 액션으로 변경 → <code>router.refresh()</code>로 Server Component 다시 렌더링</li></ul>"],
+["Next.js","Server Action은 내부적으로 어떻게 동작하나요?","<ul><li>빌드 시 <code>\"use server\"</code> 함수마다 Action ID 생성</li><li>클라이언트 번들엔 함수 코드가 아닌 ID 참조만 포함</li><li>호출하면 현재 페이지 URL로 POST, 인자는 직렬화</li><li>결국 API 라우트를 직접 안 만들어도 되는 <em>RPC</em></li></ul>"],
+["Next.js","Server Action은 안전한가요? 무엇을 지켰나요?","<ul><li>누구나 호출할 수 있는 <em>공개 POST 엔드포인트</em>라고 가정</li><li>zod로 입력 재검증 (<code>adminPhotoDecisionSchema</code>)</li><li>액션마다 <code>requireAdminAction()</code> 권한 확인</li><li>secret key 대신 관리자 세션으로 DB 접근 → RLS가 한 번 더 확인</li><li>로그인 액션은 15분 10회 제한</li></ul>"],
+["Next.js","Route Handler와 Server Action은 어떻게 구분했나요?","<ul><li>Route Handler: 외부 호출(브라우저 fetch, 크론), HTTP 상태 코드(400/429/500)가 필요한 공개 API</li><li>Server Action: 관리자 UI 안의 폼, 버튼 동작</li><li>제보 등록은 업로드 URL → 직접 업로드 → 등록의 3단계라 Route Handler</li></ul>"],
+["Next.js","Server Action에서 에러는 어떻게 다뤘나요?","<ul><li>예외를 던지면 클라이언트엔 상세가 가려진 에러만 감</li><li><code>run()</code> 래퍼로 잡아서 <code>{ ok: false, error }</code> 값으로 반환</li><li>사용자용 메시지만 보내고 상세는 서버 로그에</li></ul>"],
+["Next.js","useActionState와 useTransition은 언제 썼나요?","<ul><li><code>useActionState</code>: 로그인 폼. pending 상태와 에러 메시지, JS 로드 전에도 제출되는 점진적 향상</li><li><code>useTransition</code>: 승인·비공개 버튼. 실행 중 표시 후 <code>router.refresh()</code></li></ul>"],
+["Next.js","Proxy(옛 middleware)에서만 인증하면 안 되나요?","<ul><li>안 됨. Proxy는 로그인 안 된 사용자를 리다이렉트하는 <em>편의 계층</em></li><li>Server Action은 직접 호출될 수 있어서 페이지·액션에서 다시 확인</li><li>마지막으로 DB RLS가 확인 → 3단계 방어</li></ul>"],
+["Next.js","cacheComponents에서 Suspense가 왜 필요한가요?","<ul><li>정적인 부분은 미리 렌더링하고 동적인 부분만 스트리밍(PPR)</li><li>쿠키, params, searchParams를 읽는 컴포넌트는 동적 → <code>&lt;Suspense&gt;</code> 안에 둬야 함</li><li>밖에 두면 <code>next build</code> 실패</li><li><code>connection()</code>으로 요청 시점 렌더링을 명시</li></ul>"],
+["Next.js","React.cache()는 어디에 왜 썼나요?","<ul><li>한 요청 안에서 같은 함수 호출 결과를 재사용</li><li><code>getMapPoints</code>: 여러 컴포넌트가 불러도 DB 조회 1번</li><li><code>getAdminContext</code>: 권한 확인을 요청당 1번만</li></ul>"],
+["Supabase","publishable key가 브라우저에 노출돼도 괜찮은 이유는?","<ul><li>키는 \"누구인지\"만 알리고 \"무엇을 할 수 있는지\"는 <em>RLS</em>가 결정</li><li>공개 사용자는 숨김·삭제 안 된 제보만 읽기, 쓰기는 불가</li><li>RLS를 우회하는 secret key는 서버에만, <code>server-only</code>로 번들 유입 차단</li></ul>"],
+["Supabase","RLS(Row Level Security)란? 왜 썼나요?","<ul><li>Postgres가 행 단위로 접근 권한을 강제하는 기능</li><li>앱 코드에서 필터를 빠뜨려도 DB가 최종적으로 막음</li><li>공개: 보이는 제보와 그 사진 행 / 관리자: <code>is_admin()</code>으로 전체</li></ul>"],
+["Supabase","Supabase 클라이언트를 왜 4가지로 나눴나요?","<ul><li><code>public</code>: 쿠키 없는 익명 조회(RLS)</li><li><code>server</code>: 쿠키 세션, 관리자(RLS)</li><li><code>admin</code>: secret key, RLS 우회 — 제보 생성, 요청 제한, 크론</li><li><code>client</code>: 브라우저, 지도 탐색과 업로드</li><li>어떤 클라이언트를 쓰느냐가 곧 권한</li></ul>"],
+["Supabase","SECURITY DEFINER와 INVOKER의 차이는?","<ul><li>DEFINER: 함수를 만든 사람 권한으로 실행, RLS 우회 가능</li><li>INVOKER: 호출한 사람 권한으로 실행</li><li>관리자 함수를 INVOKER로 → RLS가 권한을 한 번 더 확인</li><li>상태 변경과 활동 로그를 한 트랜잭션으로 처리</li></ul>"],
+["Supabase","getClaims()와 getUser()의 차이는?","<ul><li><code>getUser()</code>: 매번 Auth 서버에 요청</li><li><code>getClaims()</code>: JWT 서명을 로컬에서 검증, 왕복 없음</li><li>관리자 여부는 그 뒤 <code>is_admin()</code>으로 DB에서 다시 확인</li></ul>"],
+["Supabase","왜 Firebase가 아니라 Supabase였나요?","<ul><li>제보와 사진의 1:N 관계, SQL 집계가 필요한 관계형 데이터</li><li>RLS와 SQL 함수로 권한·트랜잭션을 DB 수준에서 처리</li><li>무료 티어로 DB, Storage, Auth 모두 해결</li></ul>"],
+["Supabase","마이그레이션은 어떻게 관리했나요?","<ul><li><code>supabase/migrations</code>에 SQL로 스키마 버전 관리</li><li><code>supabase db push</code>로 원격 적용</li><li>이미 적용한 파일은 수정하지 않고 새 마이그레이션 추가</li></ul>"],
+["이미지","사진 업로드 흐름을 설명해 주세요.","<ul><li>① <code>/api/uploads</code>: draftId와 Signed Upload URL 발급</li><li>② 브라우저가 비공개 버킷에 <em>직접</em> 업로드</li><li>③ <code>/api/reports</code>: 요청 제한 → sharp 처리 + 주소 변환(병렬) → <code>create_report</code> → 파일 동기화</li></ul>"],
+["이미지","왜 Signed URL로 직접 업로드했나요?","<ul><li>Vercel 서버리스 함수는 요청 크기와 실행 시간 제한이 있음</li><li>파일이 함수를 거치지 않아 부하와 비용 감소</li><li>URL은 경로와 유효 시간이 고정돼 다른 곳엔 못 올림</li></ul>"],
+["이미지","GPS는 읽으면서 메타데이터는 왜 지우나요?","<ul><li>읽기: 위치 입력 편의를 위해 기기에서 <code>exifr</code>로 GPS만 추출, 사용자가 확인·수정</li><li>지우기: 공개 사진에 촬영 위치·시각·기기 정보가 남으면 개인정보 유출</li><li>\"필요한 값만 꺼내 쓰고 원본 메타데이터는 공개하지 않는다\"</li></ul>"],
+["이미지","sharp로 서버에서 다시 인코딩하는 이유는?","<ul><li>실제로 디코딩해서 <em>확장자만 바꾼 가짜 이미지</em> 차단</li><li>재인코딩으로 EXIF 전부 제거</li><li>원본·썸네일 생성, <code>limitInputPixels</code>로 초대형 이미지 공격 방어</li><li>클라이언트 압축은 속도용, 서버 검증이 진짜 방어선</li></ul>"],
+["이미지","버킷을 두 개로 나눈 이유는?","<ul><li><code>report-uploads</code>(비공개): 원본 보관</li><li><code>report-photos</code>(공개): 승인된 사진만</li><li>승인 전엔 블러도 공개 안 하고 맨홀 그림으로 대체(검토 전 분홍, 비공개 검정)</li><li>파일 이동은 <code>syncReportFiles()</code> 한 곳에서만</li></ul>"],
+["이미지","재시도해도 제보가 중복되지 않는 이유는?","<ul><li><code>draftId</code>를 그대로 제보 id로 사용</li><li>등록 전에 같은 id의 제보가 있으면 기존 번호를 반환</li><li>네트워크 오류로 다시 눌러도 결과는 하나 → 멱등성</li></ul>"],
+["Vercel","서버리스에서 요청 횟수 제한을 메모리에 두면 안 되는 이유는?","<ul><li>인스턴스끼리 메모리를 공유하지 않고 언제든 종료됨</li><li>그래서 DB 함수 <code>hit_rate_limit()</code>로 상태 저장</li><li>IP는 Vercel이 설정하는 <code>x-forwarded-for</code> 사용(위조 불가)</li></ul>"],
+["Vercel","Vercel Cron은 어떻게 썼나요?","<ul><li><code>vercel.json</code>에서 매일 03:00 KST에 <code>/api/cron/cleanup</code> 호출</li><li><code>CRON_SECRET</code> Bearer 토큰 인증, 없으면 실행 거부</li><li>24시간 지난 미사용 업로드 삭제, 90일 지난 IP 해시·UA 삭제</li></ul>"],
+["Vercel","리전을 icn1(서울)으로 둔 이유는?","<ul><li>사용자와 DB에 가까운 곳에서 함수를 실행해 지연 시간 감소</li><li>함수 → DB 왕복이 여러 번이라 리전 차이가 체감됨</li></ul>"],
+["Vercel","NEXT_PUBLIC_ 환경변수의 의미는?","<ul><li>이 접두사가 붙은 변수만 클라이언트 번들에 포함</li><li>secret key, Kakao REST 키, IP salt, CRON_SECRET은 절대 붙이지 않음</li></ul>"],
+["보안","개인정보 보호를 위해 한 일은?","<ul><li>EXIF 제거, 승인 전 사진 비공개</li><li>IP는 salt를 넣은 SHA-256 해시로만 저장</li><li>90일 뒤 IP 해시·User-Agent 삭제(처리방침과 일치)</li><li>관리자 페이지엔 GA 미적용</li></ul>"],
+["보안","남용(스팸 제보)은 어떻게 막았나요?","<ul><li>IP당 10분 5건 제보 제한</li><li>업로드 시간당 20, 지오코딩 10분 120, 로그인 15분 10</li><li>관리자 검수 전엔 사진 비공개</li></ul>"],
+["보안","보안 헤더는 무엇을 설정했나요?","<ul><li><code>frame-ancestors 'none'</code>: 클릭재킹 방지</li><li><code>nosniff</code>: MIME 스니핑 방지</li><li>Referrer-Policy, Permissions-Policy</li></ul>"],
+["기타","Kakao 키를 어떻게 나눠 썼나요?","<ul><li>JS 키: 지도와 공유 SDK, 노출되지만 <em>도메인 등록</em>으로 사용처 제한</li><li>REST 키: 주소 변환, 서버에만 두고 <code>/api/geocode</code>로 감쌈(요청 제한 + 캐시)</li><li>지도 SDK 코드는 <code>features/map</code> 어댑터에만</li></ul>"],
+["기타","공유 미리보기(OG)에서 겪은 문제는?","<ul><li>Next.js는 세그먼트마다 <code>openGraph</code>를 병합하지 않고 통째로 교체 → 이미지 누락</li><li><code>pageMetadata()</code> 헬퍼로 모든 페이지가 완전한 OG를 설정</li><li>카카오톡 캐시는 <code>OG_IMAGE_VERSION</code>으로 무효화</li></ul>"],
+["기타","이 프로젝트의 약점과 개선 방향은?","<ul><li>테스트 코드 없음 → 서비스 단위 테스트, Playwright E2E</li><li>통계를 JS에서 집계 → SQL 뷰/RPC</li><li>지도 포인트 최대 5000개 일괄 조회 → 화면 범위 기반 조회</li><li>관리자 1명 → 역할 테이블로 확장</li></ul>"]
+];
+const cats=["전체",...new Set(C.map(c=>c[0]))];
+const store=(()=>{try{return JSON.parse(localStorage.getItem("pm-cards")||"{}")}catch{return{}}})();
+const save=()=>{try{localStorage.setItem("pm-cards",JSON.stringify(store))}catch{}};
+let cat="전체",i=0,open=false;
+const $=id=>document.getElementById(id);
+const deck=()=>C.map((c,n)=>[c,n]).filter(([c])=>cat==="전체"||c[0]===cat);
+function render(){
+  const d=deck();i=Math.max(0,Math.min(i,d.length-1));
+  const [c,n]=d[i];const s=store[n];
+  $("card").innerHTML=`<div class="meta"><span>${c[0]}</span><span>${i+1} / ${d.length}${s?(s==="k"?" · 알아요":" · 다시 볼래요"):""}</span></div><p class="q">${c[1]}</p>${open?`<div class="a">${c[2]}</div>`:`<p class="hint">카드를 누르면 답이 보여요</p>`}`;
+  $("chips").innerHTML=cats.map(t=>`<button class="chip" aria-pressed="${t===cat}" data-c="${t}">${t}</button>`).join("");
+  const k=Object.values(store).filter(v=>v==="k").length,r=Object.values(store).filter(v=>v==="r").length;
+  $("stats").innerHTML=`<span><strong>${C.length}</strong>질문</span><span><strong>${k}</strong>알아요</span><span><strong>${r}</strong>다시 볼래요</span>`;
+  $("prog").style.width=(k/C.length*100)+"%";
+  $("list").innerHTML=C.map((c,n)=>`<li><button data-n="${n}"><span class="${store[n]||""}"></span><small>${c[0]}</small>${c[1]}</button></li>`).join("");
+}
+const go=s=>{const L=deck().length;i=(i+s+L)%L;open=false;render()};
+const mark=v=>{store[deck()[i][1]]=v;save();go(1)};
+$("card").onclick=()=>{open=!open;render()};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("know").onclick=()=>mark("k");$("again").onclick=()=>mark("r");
+$("chips").onclick=e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;i=0;open=false;render()}};
+$("list").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;cat="전체";i=+b.dataset.n;open=true;render();$("card").scrollIntoView({behavior:"smooth",block:"center"})};
+$("reset").onclick=()=>{for(const k in store)delete store[k];save();render()};
+addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key===" "&&e.target===document.body){e.preventDefault();open=!open;render()}});
+render();
+}
+</script>
